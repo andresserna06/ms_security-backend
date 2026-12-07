@@ -53,6 +53,7 @@ public class PermissionDataSeeder implements CommandLineRunner {
         List<Permission> sportPermissions = seedPermissions(sportPermissionSeeds());
         List<Permission> sportsAdminExtraPermissions = seedPermissions(sportsAdminExtraPermissionSeeds());
         List<Permission> defaultUserPermissions = seedPermissions(defaultUserPermissionSeeds());
+        List<Permission> aficionadoPermissions = seedPermissions(aficionadoPermissionSeeds());
 
         Role adminRole = ensureRole(
                 "ADMIN",
@@ -60,6 +61,9 @@ public class PermissionDataSeeder implements CommandLineRunner {
         Role sportsAdminRole = ensureRole(
                 "SPORTS_ADMIN",
                 "Administrador deportivo: gestiona deportes, competencias e infraestructura deportiva");
+        Role aficionadoRole = ensureRole(
+                "AFICIONADO",
+                "Aficionado: gestiona sus métodos de pago y compra de boletos");
         Role defaultUserRole = ensureRole(
                 defaultRoleName,
                 "Usuario autenticado con acceso de consulta básica");
@@ -67,6 +71,7 @@ public class PermissionDataSeeder implements CommandLineRunner {
         assignPermissions(adminRole, securityPermissions);
         assignPermissions(sportsAdminRole, sportPermissions);
         assignPermissions(sportsAdminRole, sportsAdminExtraPermissions);
+        assignPermissions(aficionadoRole, aficionadoPermissions);
         assignPermissions(defaultUserRole, defaultUserPermissions);
         seedAdminUser(adminRole);
         backfillDefaultRole(defaultUserRole);
@@ -150,6 +155,26 @@ public class PermissionDataSeeder implements CommandLineRunner {
                 new PermissionSeed("GET", "/players/{id}"),
                 new PermissionSeed("GET", "/tournaments"),
                 new PermissionSeed("GET", "/tournaments/{id}")
+        );
+    }
+
+    private List<PermissionSeed> aficionadoPermissionSeeds() {
+        return List.of(
+                new PermissionSeed("GET", "/fan-payment-methods"),
+                new PermissionSeed("POST", "/fan-payment-methods"),
+                new PermissionSeed("GET", "/fan-payment-methods/{id}"),
+                new PermissionSeed("PUT", "/fan-payment-methods/{id}"),
+                new PermissionSeed("PATCH", "/fan-payment-methods/{id}/deactivate"),
+                new PermissionSeed("DELETE", "/fan-payment-methods/{id}"),
+                new PermissionSeed("GET", "/fans/{fanId}/payment-methods"),
+                new PermissionSeed("GET", "/matches"),
+                new PermissionSeed("GET", "/matches/{id}"),
+                new PermissionSeed("GET", "/venues/{venueId}/seating-zones"),
+                new PermissionSeed("POST", "/tickets"),
+                new PermissionSeed("GET", "/tickets"),
+                new PermissionSeed("GET", "/tickets/{id}"),
+                new PermissionSeed("GET", "/fans/{fanId}/tickets"),
+                new PermissionSeed("GET", "/payments/status/{reference}")
         );
     }
 
@@ -325,6 +350,8 @@ public class PermissionDataSeeder implements CommandLineRunner {
                 new PermissionSeed("GET", "/phases/{phaseId}/matches"),
                 new PermissionSeed("GET", "/matches/{id}"),
                 new PermissionSeed("PATCH", "/matches/{id}"),
+                new PermissionSeed("PATCH", "/matches/{id}/ticket-sales/enable"),
+                new PermissionSeed("PATCH", "/matches/{id}/ticket-sales/disable"),
                 new PermissionSeed("PATCH", "/matches/{id}/start"),
                 new PermissionSeed("DELETE", "/matches/{id}"),
                 new PermissionSeed("PUT", "/matches/{id}/result"),
@@ -342,7 +369,10 @@ public class PermissionDataSeeder implements CommandLineRunner {
                 new PermissionSeed("GET", "/seating-zones/{id}"),
                 new PermissionSeed("POST", "/seating-zones"),
                 new PermissionSeed("PUT", "/seating-zones/{id}"),
+                new PermissionSeed("PATCH", "/seating-zones/{id}/activate"),
+                new PermissionSeed("PATCH", "/seating-zones/{id}/deactivate"),
                 new PermissionSeed("DELETE", "/seating-zones/{id}"),
+                new PermissionSeed("GET", "/venues/{venueId}/seating-zones"),
                 new PermissionSeed("GET", "/tournament-venues"),
                 new PermissionSeed("GET", "/tournament-venues/{id}"),
                 new PermissionSeed("POST", "/tournament-venues"),
@@ -367,12 +397,17 @@ public class PermissionDataSeeder implements CommandLineRunner {
                 new PermissionSeed("GET", "/fan-payment-methods/{id}"),
                 new PermissionSeed("POST", "/fan-payment-methods"),
                 new PermissionSeed("PUT", "/fan-payment-methods/{id}"),
+                new PermissionSeed("PATCH", "/fan-payment-methods/{id}/deactivate"),
                 new PermissionSeed("DELETE", "/fan-payment-methods/{id}"),
+                new PermissionSeed("GET", "/fans/{fanId}/payment-methods"),
                 new PermissionSeed("GET", "/tickets"),
                 new PermissionSeed("GET", "/tickets/{id}"),
                 new PermissionSeed("POST", "/tickets"),
                 new PermissionSeed("PUT", "/tickets/{id}"),
                 new PermissionSeed("DELETE", "/tickets/{id}"),
+                new PermissionSeed("GET", "/fans/{fanId}/tickets"),
+                new PermissionSeed("GET", "/matches/{matchId}/tickets"),
+                new PermissionSeed("GET", "/payments/status/{reference}"),
                 new PermissionSeed("GET", "/bets"),
                 new PermissionSeed("GET", "/bets/{id}"),
                 new PermissionSeed("POST", "/bets"),
