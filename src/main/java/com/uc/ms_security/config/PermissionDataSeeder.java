@@ -195,7 +195,13 @@ public class PermissionDataSeeder implements CommandLineRunner {
                 new PermissionSeed("GET", "/players"),
                 new PermissionSeed("GET", "/players/{id}"),
                 new PermissionSeed("GET", "/tournaments"),
-                new PermissionSeed("GET", "/tournaments/{id}")
+                new PermissionSeed("GET", "/tournaments/{id}"),
+                // Mi perfil: ProfileService solo deja gestionar el perfil propio
+                // (o cualquiera si el usuario es ADMIN).
+                new PermissionSeed("GET", "/api/users/{userId}/profile"),
+                new PermissionSeed("POST", "/api/users/{userId}/profile"),
+                new PermissionSeed("PUT", "/api/users/{userId}/profile"),
+                new PermissionSeed("DELETE", "/api/users/{userId}/profile")
         );
     }
 
