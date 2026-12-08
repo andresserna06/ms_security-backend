@@ -69,6 +69,7 @@ public class PermissionDataSeeder implements CommandLineRunner {
         assignPermissions(sportsAdminRole, sportsAdminExtraPermissions);
         assignPermissions(defaultUserRole, defaultUserPermissions);
         assignChatPermissions(seedPermissions(chatPermissionSeeds()));
+        assignBetPermissions(seedPermissions(fanBetPermissionSeeds()));
         seedAdminUser(adminRole);
         backfillDefaultRole(defaultUserRole);
     }
@@ -165,6 +166,29 @@ public class PermissionDataSeeder implements CommandLineRunner {
 
         fanRoles.forEach(role -> assignPermissions(role, chatPermissions));
         playerRoles.forEach(role -> assignPermissions(role, chatPermissions));
+    }
+
+    // HU-GC-11: el hincha apuesta y consulta sus apuestas. Usa el rol de hincha
+    // existente o crea AFICIONADO (igual que el chat).
+    private void assignBetPermissions(List<Permission> betPermissions) {
+        List<Role> fanRoles = findRolesByNames(FAN_ROLE_NAMES);
+        if (fanRoles.isEmpty()) {
+            fanRoles = List.of(ensureRole("AFICIONADO", "Hincha"));
+        }
+        fanRoles.forEach(role -> assignPermissions(role, betPermissions));
+    }
+
+    private List<PermissionSeed> fanBetPermissionSeeds() {
+        return List.of(
+                new PermissionSeed("GET", "/match-odds"),
+                new PermissionSeed("GET", "/matches/{matchId}/odds"),
+                new PermissionSeed("POST", "/bets"),
+                new PermissionSeed("GET", "/bets/mine"),
+                new PermissionSeed("GET", "/bets/mine/{id}"),
+                new PermissionSeed("GET", "/bets/payment-methods"),
+                new PermissionSeed("PATCH", "/bets/{id}"),
+                new PermissionSeed("PATCH", "/bets/{id}/cancel")
+        );
     }
 
     private List<Role> findRolesByNames(List<String> names) {
@@ -425,11 +449,18 @@ public class PermissionDataSeeder implements CommandLineRunner {
                 new PermissionSeed("POST", "/tickets"),
                 new PermissionSeed("PUT", "/tickets/{id}"),
                 new PermissionSeed("DELETE", "/tickets/{id}"),
+                // HU-GC-11: el administrador deportivo consulta apuestas, gestiona
+                // cuotas, liquida y cancela partidos; no crea ni edita apuestas.
                 new PermissionSeed("GET", "/bets"),
                 new PermissionSeed("GET", "/bets/{id}"),
-                new PermissionSeed("POST", "/bets"),
-                new PermissionSeed("PUT", "/bets/{id}"),
-                new PermissionSeed("DELETE", "/bets/{id}"),
+                new PermissionSeed("GET", "/match-odds"),
+                new PermissionSeed("PUT", "/matches/{matchId}/odds"),
+                new PermissionSeed("GET", "/matches/{matchId}/odds"),
+                new PermissionSeed("PATCH", "/matches/{matchId}/odds/open"),
+                new PermissionSeed("PATCH", "/matches/{matchId}/odds/close"),
+                new PermissionSeed("GET", "/matches/{matchId}/bets"),
+                new PermissionSeed("POST", "/matches/{matchId}/bets/settlement"),
+                new PermissionSeed("PATCH", "/matches/{id}/cancel"),
                 new PermissionSeed("GET", "/balls"),
                 new PermissionSeed("GET", "/balls/{id}"),
                 new PermissionSeed("POST", "/balls"),
