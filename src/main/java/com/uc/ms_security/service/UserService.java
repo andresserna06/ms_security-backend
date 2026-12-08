@@ -7,6 +7,7 @@ import com.uc.ms_security.dto.user.UserResponseDTO;
 import com.uc.ms_security.dto.user.UserRolesResponseDTO;
 import com.uc.ms_security.dto.user.UserSelectorResponseDTO;
 import com.uc.ms_security.dto.user.UserSessionsResponseDTO;
+import com.uc.ms_security.dto.user.UserSummaryResponseDTO;
 import com.uc.ms_security.entity.Role;
 import com.uc.ms_security.entity.User;
 import com.uc.ms_security.entity.UserRole;
@@ -34,6 +35,8 @@ public class UserService {
     private final PasswordEncoder passwordEncoder;
     private final RoleRepository roleRepository;
     private final UserRoleRepository userRoleRepository;
+
+    private static final int MAX_SUMMARY_IDS = 100;
 
     @Value("${security.oauth.default-role:USER}")
     private String defaultUserRoleName;
@@ -91,6 +94,41 @@ public class UserService {
                         user.getName(),
                         user.getEmail(),
                         user.getActive()))
+                .toList();
+    }
+
+    // Busca un usuario por correo (sin distinguir mayúsculas ni espacios).
+    // Lo usa el chat de ms_sports para iniciar una conversación con el destinatario.
+    @Transactional(readOnly = true)
+    public UserSummaryResponseDTO findSummaryByEmail(String email) {
+        String normalizedEmail = email == null ? "" : email.trim();
+        if (normalizedEmail.isEmpty()) {
+            throw new ApplicationException(
+                    ErrorCase.INVALID_OPERATION,
+                    "El correo electrónico es obligatorio");
+        }
+        return userRepository.findWithProfileByEmailIgnoreCase(normalizedEmail)
+                .map(userMapper::toSummaryResponseDTO)
+                .orElseThrow(() -> new ApplicationException(
+                        ErrorCase.NOT_FOUND,
+                        "Usuario no encontrado con correo: " + normalizedEmail));
+    }
+
+    // Resumen (id, nombre, correo, activo) de varios usuarios en una sola consulta.
+    // Lo usa el chat de ms_sports para mostrar el nombre actualizado de cada participante.
+    // Los ids que no existen se omiten.
+    @Transactional(readOnly = true)
+    public List<UserSummaryResponseDTO> findSummariesByIds(List<Long> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return List.of();
+        }
+        if (ids.size() > MAX_SUMMARY_IDS) {
+            throw new ApplicationException(
+                    ErrorCase.INVALID_OPERATION,
+                    "Se pueden consultar como máximo " + MAX_SUMMARY_IDS + " usuarios a la vez");
+        }
+        return userRepository.findAllWithProfileByIdIn(ids.stream().distinct().toList()).stream()
+                .map(userMapper::toSummaryResponseDTO)
                 .toList();
     }
 
