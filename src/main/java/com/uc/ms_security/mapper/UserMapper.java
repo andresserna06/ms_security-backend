@@ -5,6 +5,7 @@ import com.uc.ms_security.dto.user.UpdateUserDTO;
 import com.uc.ms_security.dto.user.UserDetailResponseDTO;
 import com.uc.ms_security.dto.user.UserResponseDTO;
 import com.uc.ms_security.dto.user.UserRolesResponseDTO;
+import com.uc.ms_security.dto.user.UserSelectorResponseDTO;
 import com.uc.ms_security.dto.user.UserSessionsResponseDTO;
 import com.uc.ms_security.entity.User;
 import lombok.RequiredArgsConstructor;
@@ -19,6 +20,15 @@ public class UserMapper {
     private final ProfileMapper profileMapper;
     private final SessionMapper sessionMapper;
     private final UserRoleMapper userRoleMapper;
+
+    // Resumen público de un usuario (id, nombre, correo, activo), sin contraseña ni relaciones.
+    public UserSelectorResponseDTO toSelectorResponseDTO(User user) {
+        return new UserSelectorResponseDTO(
+                user.getId(),
+                user.getName(),
+                user.getEmail(),
+                user.getActive());
+    }
 
     public User toEntity(CreateUserDTO dto, String encodedPassword) {
         User user = new User();

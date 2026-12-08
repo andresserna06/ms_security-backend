@@ -21,6 +21,8 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     Optional<User> findByEmail(String email);
 
+    Optional<User> findByEmailIgnoreCase(String email);
+
     @EntityGraph(attributePaths = { "profile" })
     Optional<User> findWithProfileById(Long id); // El "With" es un JOIN internamente - Busca el usuario con el perfil
                                                  // del ID

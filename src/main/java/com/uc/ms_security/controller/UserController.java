@@ -37,6 +37,21 @@ public class UserController {
         return userService.findAllForSelector();
     }
 
+    // Usado por el chat de ms_sports para encontrar al destinatario por su correo.
+    @GetMapping("/by-email")
+    public UserSelectorResponseDTO findSummaryByEmail(
+            @RequestParam(required = false) String email) {
+        return userService.findSummaryByEmail(email);
+    }
+
+    // Usado por el chat de ms_sports para mostrar el nombre actualizado de los participantes.
+    // Ejemplo: GET /api/users/summaries?ids=1,2,3
+    @GetMapping("/summaries")
+    public List<UserSelectorResponseDTO> findSummariesByIds(
+            @RequestParam(required = false) List<Long> ids) {
+        return userService.findSummariesByIds(ids);
+    }
+
     @GetMapping("/{id}")
     public UserResponseDTO findById(@PathVariable Long id) {
         return userService.findById(id);
