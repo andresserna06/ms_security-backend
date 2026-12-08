@@ -68,6 +68,7 @@ public class PermissionDataSeeder implements CommandLineRunner {
         assignPermissions(sportsAdminRole, sportPermissions);
         assignPermissions(sportsAdminRole, sportsAdminExtraPermissions);
         assignPermissions(defaultUserRole, defaultUserPermissions);
+        assignChatPermissions(seedPermissions(chatPermissionSeeds()));
         seedAdminUser(adminRole);
         backfillDefaultRole(defaultUserRole);
     }
@@ -142,6 +143,51 @@ public class PermissionDataSeeder implements CommandLineRunner {
         }
     }
 
+    // Nombres con los que ms_sports reconoce los roles de hincha y jugador
+    // (FAN_ROLE_NAMES y PLAYER_ROLE_NAMES en ms_sports).
+    private static final List<String> FAN_ROLE_NAMES = List.of(
+            "FAN", "AFICIONADO", "ROLE_FAN", "ROLE_AFICIONADO");
+    private static final List<String> PLAYER_ROLE_NAMES = List.of(
+            "PLAYER", "JUGADOR", "ROLE_PLAYER", "ROLE_JUGADOR");
+
+    // HU-GH-01: el chat es para hinchas y jugadores. Si ya existe un rol de hincha o de
+    // jugador con alguno de los nombres aceptados se reutiliza; si no, se crea
+    // AFICIONADO o JUGADOR. Luego se les asignan los permisos del chat.
+    private void assignChatPermissions(List<Permission> chatPermissions) {
+        List<Role> fanRoles = findRolesByNames(FAN_ROLE_NAMES);
+        if (fanRoles.isEmpty()) {
+            fanRoles = List.of(ensureRole("AFICIONADO", "Hincha"));
+        }
+        List<Role> playerRoles = findRolesByNames(PLAYER_ROLE_NAMES);
+        if (playerRoles.isEmpty()) {
+            playerRoles = List.of(ensureRole("JUGADOR", "Jugador"));
+        }
+
+        fanRoles.forEach(role -> assignPermissions(role, chatPermissions));
+        playerRoles.forEach(role -> assignPermissions(role, chatPermissions));
+    }
+
+    private List<Role> findRolesByNames(List<String> names) {
+        return roleRepository.findAll().stream()
+                .filter(role -> role.getName() != null
+                        && names.contains(role.getName().trim().toUpperCase(Locale.ROOT)))
+                .toList();
+    }
+
+    private List<PermissionSeed> chatPermissionSeeds() {
+        return List.of(
+                // Rutas REST del chat en ms_sports
+                new PermissionSeed("POST", "/chat/conversations"),
+                new PermissionSeed("GET", "/chat/conversations"),
+                new PermissionSeed("GET", "/chat/conversations/{id}/messages"),
+                // Namespace de Socket.IO del chat (se valida al conectar)
+                new PermissionSeed("GET", "/chat"),
+                // Consultas que ms_sports hace a ms_security con el token del usuario
+                new PermissionSeed("GET", "/api/users/by-email"),
+                new PermissionSeed("GET", "/api/users/summaries")
+        );
+    }
+
     private List<PermissionSeed> defaultUserPermissionSeeds() {
         return List.of(
                 new PermissionSeed("GET", "/teams"),
@@ -149,7 +195,13 @@ public class PermissionDataSeeder implements CommandLineRunner {
                 new PermissionSeed("GET", "/players"),
                 new PermissionSeed("GET", "/players/{id}"),
                 new PermissionSeed("GET", "/tournaments"),
-                new PermissionSeed("GET", "/tournaments/{id}")
+                new PermissionSeed("GET", "/tournaments/{id}"),
+                // Mi perfil: ProfileService solo deja gestionar el perfil propio
+                // (o cualquiera si el usuario es ADMIN).
+                new PermissionSeed("GET", "/api/users/{userId}/profile"),
+                new PermissionSeed("POST", "/api/users/{userId}/profile"),
+                new PermissionSeed("PUT", "/api/users/{userId}/profile"),
+                new PermissionSeed("DELETE", "/api/users/{userId}/profile")
         );
     }
 

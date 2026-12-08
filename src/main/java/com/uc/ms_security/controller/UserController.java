@@ -7,6 +7,7 @@ import com.uc.ms_security.dto.user.UserResponseDTO;
 import com.uc.ms_security.dto.user.UserRolesResponseDTO;
 import com.uc.ms_security.dto.user.UserSelectorResponseDTO;
 import com.uc.ms_security.dto.user.UserSessionsResponseDTO;
+import com.uc.ms_security.dto.user.UserSummaryResponseDTO;
 import com.uc.ms_security.service.UserService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -35,6 +36,21 @@ public class UserController {
     @GetMapping("/selector")
     public List<UserSelectorResponseDTO> findAllForSelector() {
         return userService.findAllForSelector();
+    }
+
+    // Usado por el chat de ms_sports para encontrar al destinatario por su correo.
+    @GetMapping("/by-email")
+    public UserSummaryResponseDTO findSummaryByEmail(
+            @RequestParam(required = false) String email) {
+        return userService.findSummaryByEmail(email);
+    }
+
+    // Usado por el chat de ms_sports para mostrar el nombre actualizado de los participantes.
+    // Ejemplo: GET /api/users/summaries?ids=1,2,3
+    @GetMapping("/summaries")
+    public List<UserSummaryResponseDTO> findSummariesByIds(
+            @RequestParam(required = false) List<Long> ids) {
+        return userService.findSummariesByIds(ids);
     }
 
     @GetMapping("/{id}")
