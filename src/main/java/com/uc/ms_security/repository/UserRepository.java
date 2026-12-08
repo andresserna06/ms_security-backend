@@ -4,6 +4,7 @@ import com.uc.ms_security.entity.User;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -21,7 +22,11 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     Optional<User> findByEmail(String email);
 
-    Optional<User> findByEmailIgnoreCase(String email);
+    @EntityGraph(attributePaths = { "profile" })
+    Optional<User> findWithProfileByEmailIgnoreCase(String email);
+
+    @EntityGraph(attributePaths = { "profile" })
+    List<User> findAllWithProfileByIdIn(Collection<Long> ids);
 
     @EntityGraph(attributePaths = { "profile" })
     Optional<User> findWithProfileById(Long id); // El "With" es un JOIN internamente - Busca el usuario con el perfil

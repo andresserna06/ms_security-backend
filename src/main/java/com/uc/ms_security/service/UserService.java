@@ -7,6 +7,7 @@ import com.uc.ms_security.dto.user.UserResponseDTO;
 import com.uc.ms_security.dto.user.UserRolesResponseDTO;
 import com.uc.ms_security.dto.user.UserSelectorResponseDTO;
 import com.uc.ms_security.dto.user.UserSessionsResponseDTO;
+import com.uc.ms_security.dto.user.UserSummaryResponseDTO;
 import com.uc.ms_security.entity.Role;
 import com.uc.ms_security.entity.User;
 import com.uc.ms_security.entity.UserRole;
@@ -99,15 +100,15 @@ public class UserService {
     // Busca un usuario por correo (sin distinguir mayúsculas ni espacios).
     // Lo usa el chat de ms_sports para iniciar una conversación con el destinatario.
     @Transactional(readOnly = true)
-    public UserSelectorResponseDTO findSummaryByEmail(String email) {
+    public UserSummaryResponseDTO findSummaryByEmail(String email) {
         String normalizedEmail = email == null ? "" : email.trim();
         if (normalizedEmail.isEmpty()) {
             throw new ApplicationException(
                     ErrorCase.INVALID_OPERATION,
                     "El correo electrónico es obligatorio");
         }
-        return userRepository.findByEmailIgnoreCase(normalizedEmail)
-                .map(userMapper::toSelectorResponseDTO)
+        return userRepository.findWithProfileByEmailIgnoreCase(normalizedEmail)
+                .map(userMapper::toSummaryResponseDTO)
                 .orElseThrow(() -> new ApplicationException(
                         ErrorCase.NOT_FOUND,
                         "Usuario no encontrado con correo: " + normalizedEmail));
@@ -117,7 +118,7 @@ public class UserService {
     // Lo usa el chat de ms_sports para mostrar el nombre actualizado de cada participante.
     // Los ids que no existen se omiten.
     @Transactional(readOnly = true)
-    public List<UserSelectorResponseDTO> findSummariesByIds(List<Long> ids) {
+    public List<UserSummaryResponseDTO> findSummariesByIds(List<Long> ids) {
         if (ids == null || ids.isEmpty()) {
             return List.of();
         }
@@ -126,8 +127,8 @@ public class UserService {
                     ErrorCase.INVALID_OPERATION,
                     "Se pueden consultar como máximo " + MAX_SUMMARY_IDS + " usuarios a la vez");
         }
-        return userRepository.findAllById(ids.stream().distinct().toList()).stream()
-                .map(userMapper::toSelectorResponseDTO)
+        return userRepository.findAllWithProfileByIdIn(ids.stream().distinct().toList()).stream()
+                .map(userMapper::toSummaryResponseDTO)
                 .toList();
     }
 
