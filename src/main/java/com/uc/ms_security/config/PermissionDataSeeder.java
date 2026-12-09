@@ -192,7 +192,8 @@ public class PermissionDataSeeder implements CommandLineRunner {
                 new PermissionSeed("GET", "/bets/mine/{id}"),
                 new PermissionSeed("GET", "/bets/payment-methods"),
                 new PermissionSeed("PATCH", "/bets/{id}"),
-                new PermissionSeed("PATCH", "/bets/{id}/cancel")
+                new PermissionSeed("PATCH", "/bets/{id}/cancel"),
+                new PermissionSeed("POST", "/bets/{id}/payment")
         );
     }
 
